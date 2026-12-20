@@ -662,13 +662,7 @@
         <div class="stat-box success"><h3 id="docWeeklyWallet">0 ج.م</h3><p>جاهز للصرف</p></div>
       </div>
 
-      <!-- شريط حالة طلب تحديث المناطق والأدوات + طلب صرف المستحقات -->
-      <div class="payout-strip">
-        <div id="docPayoutStatusText" class="payout-strip-text">يمكنك إرسال طلب صرف للإدارة لتحويل رصيدك الجاهز</div>
-        <button type="button" id="docOpenPayoutModalBtn" class="btn-gradient btn-sm" onclick="openPayoutRequestModal()">🏦 طلب صرف</button>
-        <button type="button" id="docOpenClaimBtn" class="btn-sm" style="background:#0EA5E9;" onclick="openClaimModal()">➕ طلب مبلغ</button>
-      </div>
-      <div id="docClaimsList" class="claims-list"></div>
+
 
       <div id="docTabPatients" class="doc-tab-content">
         <div id="docSmartAlerts" class="smart-alerts"></div>
@@ -703,6 +697,25 @@
       </div>
 
       <div id="docTabHistory" class="doc-tab-content" style="display:none;">
+        <div class="payout-strip" style="margin-bottom:12px;">
+          <div id="docPayoutStatusText" class="payout-strip-text">يمكنك إرسال طلب صرف للإدارة لتحويل رصيدك الجاهز</div>
+          <button type="button" id="docOpenPayoutModalBtn" class="btn-gradient btn-sm" onclick="openPayoutRequestModal()">🏦 طلب صرف</button>
+        </div>
+
+        <button type="button" id="docOpenClaimBtn" class="card" onclick="openClaimModal()" style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; margin:0 0 12px; text-align:right; cursor:pointer; background:#fff; border:1px solid #E2E8F0; color:var(--text-main);">
+          <span style="display:flex; align-items:center; gap:10px; font-weight:800; font-size:14px;">
+            <span style="width:36px; height:36px; border-radius:10px; background:#E0F2FE; color:#0284C7; display:inline-flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">🧾</span>
+            <span>
+              <span style="display:block;">طلبات المبالغ</span>
+              <small style="display:block; font-weight:600; color:var(--text-muted); font-size:12px;">تقديم طلب مبلغ جديد ومتابعة سجل الطلبات السابقة</small>
+            </span>
+          </span>
+          <span style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span id="docClaimsPendingBadge" style="display:none; background:#F59E0B; color:#fff; font-size:11px; font-weight:900; padding:2px 8px; border-radius:999px;">0</span>
+            <span style="color:var(--text-muted); font-size:18px;">‹</span>
+          </span>
+        </button>
+
         <div class="card">
           <h3 class="section-title">📅 سجل الجلسات، المكافآت، وطلبات الصرف</h3>
           <div class="table-wrap">
@@ -1513,22 +1526,37 @@
     </div>
   </div>
 
-  <div id="claimModal" class="modal-overlay">
-    <div class="modal-box">
-      <h3 class="section-title">➕ طلب إضافة مبلغ</h3>
-      <p style="font-size:13px; color:var(--text-muted); margin-top:0;">مثلاً كشف أو جلسة عملتها ولم تُسجَّل. الإدارة ستراجع الطلب وتقبله أو ترفضه.</p>
-      <div class="claim-grid">
-        <div><label for="claimTypeInput">النوع</label>
-          <select id="claimTypeInput"><option>كشف</option><option>جلسة</option><option>مواصلات</option><option>أخرى</option></select></div>
-        <div><label for="claimAmountInput">المبلغ (ج.م)</label><input type="number" id="claimAmountInput" min="1" inputmode="numeric"></div>
-        <div><label for="claimDateInput">التاريخ</label><input type="date" id="claimDateInput"></div>
-        <div><label for="claimClientInput">اسم المريض (اختياري)</label><input type="text" id="claimClientInput"></div>
+  <div id="claimModal" class="modal-overlay" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+        <h3 class="section-title" style="margin:0;">🧾 طلبات المبالغ</h3>
+        <button type="button" onclick="document.getElementById('claimModal').style.display='none'" aria-label="إغلاق" style="background:#F1F5F9; color:#334155; padding:4px 10px; border-radius:8px; font-weight:800; width:auto;">✕</button>
       </div>
-      <label for="claimReasonInput">السبب / التفاصيل</label>
-      <textarea id="claimReasonInput" rows="3" placeholder="مثال: كشف منزلي للمريض أحمد يوم الخميس بطلب منه"></textarea>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button type="button" id="submitClaimBtn" class="btn-gradient" style="flex:2;" onclick="submitClaim(this)">🚀 إرسال للإدارة</button>
-        <button type="button" onclick="document.getElementById('claimModal').style.display='none'" style="background:#64748B; flex:1;">إلغاء</button>
+
+      <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:14px;">
+        <h4 style="margin:0 0 4px; font-size:14px; font-weight:800;">➕ تقديم طلب إضافة مبلغ جديد</h4>
+        <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">مثلاً كشف أو جلسة عملتها ولم تُسجَّل. الإدارة ستراجع الطلب وتقبله أو ترفضه.</p>
+        <div class="claim-grid">
+          <div><label for="claimTypeInput">النوع</label>
+            <select id="claimTypeInput"><option>كشف</option><option>جلسة</option><option>مواصلات</option><option>أخرى</option></select></div>
+          <div><label for="claimAmountInput">المبلغ (ج.م)</label><input type="number" id="claimAmountInput" min="1" inputmode="numeric"></div>
+          <div><label for="claimDateInput">التاريخ</label><input type="date" id="claimDateInput"></div>
+          <div><label for="claimClientInput">اسم المريض (اختياري)</label><input type="text" id="claimClientInput"></div>
+        </div>
+        <label for="claimReasonInput">السبب / التفاصيل</label>
+        <textarea id="claimReasonInput" rows="3" placeholder="مثال: كشف منزلي للمريض أحمد يوم الخميس بطلب منه"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" id="submitClaimBtn" class="btn-gradient" style="flex:2;" onclick="submitClaim(this)">🚀 إرسال للإدارة</button>
+          <button type="button" onclick="document.getElementById('claimModal').style.display='none'" style="background:#64748B; flex:1;">إغلاق</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <h4 style="margin:0; font-size:14px; font-weight:800;">📋 سجل الطلبات السابقة</h4>
+          <span id="docClaimsTotalCount" style="font-size:12px; color:var(--text-muted); font-weight:700;"></span>
+        </div>
+        <div id="docClaimsList" class="claims-list"></div>
       </div>
     </div>
   </div>
@@ -3202,13 +3230,41 @@
 
     let adminClaimsCache = [];
     const CLAIM_ST = { Pending: '<span class="chip warn">قيد المراجعة</span>', Approved: '<span class="chip ok">مقبول</span>', Rejected: '<span class="chip bad">مرفوض</span>' };
+    let docClaimsCache = [];
     function claimLine(c, withDoc) {
-      return `<b>${esc(c.Type || '')} · ${esc(String(c.Amount || 0))} ج.م</b>${withDoc ? ' — د. ' + esc(c.Doctor_Name || '') : ''}<br><span style="color:var(--text-muted)">${esc(c.Date || '')}${c.Client_Name ? ' · ' + esc(c.Client_Name) : ''} — ${esc(c.Reason || '')}</span>${c.Status === 'Rejected' && c.Rejection_Reason ? '<br><span style="color:#DC2626">السبب: ' + esc(c.Rejection_Reason) + '</span>' : ''}`;
+      const typeLabel = c.Type || c.Category || 'مطالبة';
+      const dateLabel = c.Date || c.Created_At || '';
+      const adminNote = c.Review_Note || c.Rejection_Reason || '';
+      const statusStr = String(c.Status || 'Pending').trim();
+      const noteColor = statusStr === 'Rejected' ? '#DC2626' : '#0F766E';
+      const noteTitle = statusStr === 'Rejected' ? 'ملاحظة / سبب الرفض' : 'ملاحظة الإدارة';
+      return `<b>${esc(typeLabel)} · ${esc(String(c.Amount || 0))} ج.م</b>${withDoc ? ' — د. ' + esc(c.Doctor_Name || '') : ''}<br><span style="color:var(--text-muted)">${esc(dateLabel)}${c.Client_Name ? ' · ' + esc(c.Client_Name) : ''} — ${esc(c.Reason || '')}</span>${adminNote ? `<br><span style="color:${noteColor}; font-weight:700;">${noteTitle}: ${esc(adminNote)}</span>` : ''}`;
+    }
+    function renderDoctorClaimsList() {
+      const el = document.getElementById('docClaimsList');
+      const totalEl = document.getElementById('docClaimsTotalCount');
+      const badgeEl = document.getElementById('docClaimsPendingBadge');
+      const claims = Array.isArray(docClaimsCache) ? docClaimsCache : [];
+      const pendingCount = claims.filter(c => String(c.Status || 'Pending').trim() === 'Pending').length;
+      if (badgeEl) {
+        badgeEl.textContent = pendingCount ? String(pendingCount) : '0';
+        badgeEl.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+      }
+      if (totalEl) totalEl.textContent = claims.length ? `${claims.length} طلب` : '';
+      if (!el) return;
+      if (!claims.length) {
+        el.innerHTML = '<div class="empty-note">لا توجد طلبات مبالغ سابقة بعد.</div>';
+        return;
+      }
+      el.innerHTML = claims.slice().reverse().map(c => {
+        const st = String(c.Status || 'Pending').trim();
+        const badge = CLAIM_ST[st] || `<span class="badge-wait">${esc(st)}</span>`;
+        return `<div class="claim-row"><div class="claim-txt">${claimLine(c)}</div>${badge}</div>`;
+      }).join('');
     }
     function renderDoctorClaims(state) {
-      const el = document.getElementById('docClaimsList'); if (!el) return;
-      const list = (state.claims || []).slice().reverse().slice(0, 5);
-      el.innerHTML = list.map(c => `<div class="claim-row"><div class="claim-txt">${claimLine(c)}</div>${CLAIM_ST[String(c.Status || 'Pending').trim()] || ''}</div>`).join('');
+      docClaimsCache = Array.isArray(state && state.claims) ? state.claims : [];
+      renderDoctorClaimsList();
     }
     function renderAdminClaims(state) {
       adminClaimsCache = state.claims || [];
@@ -3223,6 +3279,7 @@
     function openClaimModal() {
       ['claimAmountInput','claimClientInput','claimReasonInput'].forEach(i => document.getElementById(i).value = '');
       document.getElementById('claimDateInput').value = new Date().toISOString().slice(0, 10);
+      renderDoctorClaimsList();
       document.getElementById('claimModal').style.display = 'flex';
     }
     async function submitClaim(btn) {
@@ -3237,7 +3294,7 @@
           type: document.getElementById('claimTypeInput').value, amount, reason,
           date: document.getElementById('claimDateInput').value, clientName: document.getElementById('claimClientInput').value.trim() });
         showNotice(res.message || (res.success ? 'تم إرسال الطلب للإدارة' : 'تعذر الإرسال'), res.success);
-        if (res.success) { document.getElementById('claimModal').style.display = 'none'; if (res.state) renderDoctorState(res.state); }
+        if (res.success) { ['claimAmountInput','claimClientInput','claimReasonInput'].forEach(i => document.getElementById(i).value = ''); if (res.state) renderDoctorState(res.state); }
       } catch (e) { showNotice('❌ خطأ في الاتصال', false); }
       btn.disabled = false; btn.innerText = '🚀 إرسال للإدارة';
     }
